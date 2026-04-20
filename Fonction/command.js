@@ -2,7 +2,7 @@ const { bot } = require("./login");
 const { timeUntilNewYear, checkAndScheduleNewYearMessage } = require("./happy_new_year");
 const { dockerPs } = require("./Docker_manip/docker_ps");
 const { docker_compose_up } = require("./Docker_manip/docker_compose_up");
-const { cd, cd_folder } = require("./Travel_in_pc/moove");
+const { cd, cd_folder, ls_folder } = require("./Travel_in_pc/moove");
 
 
 // Un seul événement "ready"
@@ -46,6 +46,11 @@ bot.on("ready", async () => {
                     required: true
                 }
             ]
+        },
+        {
+            name: "ls_folder",
+            description: "Affiche le contenu du répertoire courant",
+            options: []
         }
     ]);
     console.log("Le bot est prêt !");
@@ -69,16 +74,12 @@ bot.on("interactionCreate", (interaction) => {
     if (interaction.commandName === "ping") {
         interaction.reply("Pong!");
     }
-
-
     if (interaction.commandName === "salut") {
         interaction.reply(`Bonjour à toi, ${interaction.user.username}!`);
     }
-
     if (interaction.commandName === "nouvelan") {
         timeUntilNewYear(interaction);
     }
-
     if (interaction.commandName === "docker_ps") {
         dockerPs(interaction);
     }
@@ -87,20 +88,28 @@ bot.on("interactionCreate", (interaction) => {
         interaction.reply("Les services Docker sont en cours de démarrage...");
     }
     if (interaction.commandName === "chdir") {
-        const success = cd();
-        if (success) {
-            interaction.reply("Le répertoire de travail a été changé vers le dossier parent.");
+        const currentDir = cd();
+        if (currentDir) {
+            interaction.reply(`Le répertoire de travail a été changé vers : ${currentDir}`);
         } else {
             interaction.reply("Erreur : impossible de changer de répertoire.");
         }
     }
     if (interaction.commandName === "cd_folder") {
         const folder = interaction.options.getString("folder");
-        const success = cd_folder(folder);
-        if (success) {
-            interaction.reply(`Le répertoire de travail a été changé vers ${folder}.`);
+        const currentDir = cd_folder(folder);
+        if (currentDir) {
+            interaction.reply(`Le répertoire de travail a été changé vers : ${currentDir}`);
         } else {
             interaction.reply(`Erreur : impossible de changer vers ${folder}.`);
+        }
+    }
+    if (interaction.commandName === "ls_folder") {
+        const files = ls_folder();
+        if (files !== false) {
+            interaction.reply(`Contenu du répertoire courant : ${files.join(", ")}`);
+        } else {
+            interaction.reply("Erreur : impossible de lire le répertoire.");
         }
     }
 });
