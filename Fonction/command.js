@@ -8,6 +8,27 @@ const fs = require("fs");
 
 registerModeration(bot);
 
+async function replyWithDockerResult(interaction, command, successMessage, errorMessage) {
+    await interaction.deferReply();
+
+    let output;
+    try {
+        output = await command();
+    } catch (error) {
+        console.error(`${errorMessage}`, error);
+        const details = (error.stderr || error.message || String(error)).trim();
+        const errorDetails = details ? `\n\`\`\`\n${details.slice(0, 1700)}\n\`\`\`` : "";
+        await interaction.editReply(`${errorMessage}${errorDetails}`);
+        return;
+    }
+
+    const trimmedOutput = output.trim();
+    const outputText = trimmedOutput
+        ? `\n\`\`\`\n${trimmedOutput.slice(0, 1700)}${trimmedOutput.length > 1700 ? "\n... sortie tronquée" : ""}\n\`\`\``
+        : "";
+    await interaction.editReply(`${successMessage}${outputText}`);
+}
+
 // Un seul événement "ready"
 bot.on("ready", async () => {
 
@@ -92,11 +113,22 @@ bot.on("interactionCreate", async (interaction) => {
         timeUntilNewYear(interaction);
     }
     if (interaction.commandName === "docker_ps") {
-        dockerPs(interaction);
+        await replyWithDockerResult(
+            interaction,
+            dockerPs,
+            "✅ Résultat de Docker :",
+            "❌ Impossible de récupérer les conteneurs Docker."
+        );
+        return;
     }
     if (interaction.commandName === "docker_compose_up") {
-        docker_compose_up();
-        interaction.reply("Les services Docker sont en cours de démarrage...");
+        await replyWithDockerResult(
+            interaction,
+            docker_compose_up,
+            "✅ Les services Docker ont démarré.",
+            "❌ Le démarrage des services Docker a échoué."
+        );
+        return;
     }
     if (interaction.commandName === "chdir") {
         const currentDir = cd();
