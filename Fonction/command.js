@@ -3,6 +3,7 @@ const { timeUntilNewYear, checkAndScheduleNewYearMessage } = require("./happy_ne
 const { dockerPs } = require("./Docker_manip/docker_ps");
 const { docker_compose_up } = require("./Docker_manip/docker_compose_up");
 const { cd, cd_folder, ls_folder } = require("./Travel_in_pc/moove");
+const fs = require("fs");
 
 
 // Un seul événement "ready"
@@ -68,8 +69,16 @@ bot.on("guildMemberAdd", member => {
 });
 
 // Un seul événement "interactionCreate" avec les deux commandes
-bot.on("interactionCreate", (interaction) => {
+bot.on("interactionCreate", async (interaction) => {
     if (!interaction.isCommand()) return;
+
+    if (interaction.user.id !== process.env.OWNER_ID) {
+        await interaction.reply({
+            content: "⛔ Seul le propriétaire peut utiliser les commandes de ce bot.",
+            ephemeral: true
+        });
+        return;
+    }
 
     if (interaction.commandName === "ping") {
         interaction.reply("Pong!");
