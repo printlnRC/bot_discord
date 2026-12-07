@@ -3,8 +3,10 @@ const { timeUntilNewYear, checkAndScheduleNewYearMessage } = require("./happy_ne
 const { dockerPs } = require("./Docker_manip/docker_ps");
 const { docker_compose_up } = require("./Docker_manip/docker_compose_up");
 const { cd, cd_folder, ls_folder } = require("./Travel_in_pc/moove");
+const { registerModeration } = require("./Moderation/message_du_bot");
 const fs = require("fs");
 
+registerModeration(bot);
 
 // Un seul événement "ready"
 bot.on("ready", async () => {
