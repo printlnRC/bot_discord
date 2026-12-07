@@ -59,18 +59,12 @@ function sendNewYearMessageToAll() {
     );
     
     if (channel && channel.isTextBased()) {
-      guild.members.fetch().then(members => {
-        const memberList = members
-          .filter(m => !m.user.bot)
-          .map(m => m.toString())
-          .join(', ');
-        
-        channel.send({  
-          content: `🎆 **BONNE ANNÉE À TOUS !** 🎆 @everyone Que cette nouvelle année vous apporte bonheur, santé et succès! 🎉🥳`,
-          allowedMentions: { parse: [] }
-        });
-
-      }).catch(err => console.log("Erreur lors de la récupération des membres:", err));
+      channel.send({
+        content: `🎆 **BONNE ANNÉE À TOUS !** 🎆 @everyone Que cette nouvelle année vous apporte bonheur, santé et succès! 🎉🥳`,
+        allowedMentions: { parse: ["everyone"] }
+      }).catch(error => {
+        console.error(`Impossible d'envoyer le message du Nouvel An dans ${guild.name} :`, error);
+      });
     }
   });
 }
