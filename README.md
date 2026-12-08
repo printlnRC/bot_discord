@@ -22,3 +22,30 @@ stored in `log/user.json`. After three warnings, the bot creates or reuses the
 and assigns the role. The bot needs permission to manage roles and channel
 overwrites, and its role must be above the `Muted` role in the server's role
 hierarchy.
+
+## n8n job summary endpoint
+
+The bot starts `POST /send-job-summary` after it connects to Discord. The HTTP
+server listens on `0.0.0.0:3000`. Configure the token in `.env`:
+
+```env
+JOB_SUMMARY_TOKEN=replace-with-a-random-secret-at-least-32-bytes-long
+```
+
+Send a JSON body containing `channelId` and `content`. Authenticate with
+`x-api-key` or `Authorization: Bearer`; both headers use the exact value of
+`JOB_SUMMARY_TOKEN`:
+
+```http
+POST http://192.168.0.36:3000/send-job-summary
+x-api-key: <JOB_SUMMARY_TOKEN>
+Content-Type: application/json
+
+{"channelId":"1579529035497869312","content":"Résumé du traitement des e-mails"}
+```
+
+The bot checks that it is ready and that the channel is text-based before
+sending. Content longer than 2,000 characters is split into multiple messages,
+and mentions in submitted content are suppressed. The bot needs permission to
+send messages in the requested channel. Restrict network access to this
+endpoint; use a private network or HTTPS reverse proxy for remote connections.

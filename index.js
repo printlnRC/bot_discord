@@ -1,5 +1,10 @@
-const { startBot } = require("./Fonction/login");
-const { } = require("./Fonction/command");
+const { bot, startBot } = require("./Fonction/login");
+require("./Fonction/command");
+const { startJobSummaryEndpoint } = require("./Fonction/send_job_summary");
+
+bot.once("ready", () => {
+    startJobSummaryEndpoint(bot);
+});
 
 startBot();
 
