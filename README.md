@@ -49,3 +49,30 @@ sending. Content longer than 2,000 characters is split into multiple messages,
 and mentions in submitted content are suppressed. The bot needs permission to
 send messages in the requested channel. Restrict network access to this
 endpoint; use a private network or HTTPS reverse proxy for remote connections.
+
+## Déploiement avec Docker
+
+Sur le serveur, installe Docker Engine et le plugin Docker Compose, puis clone ce
+dépôt. Crée le fichier `.env` à partir de `.env.example`, renseigne tes propres
+valeurs (génère `JOB_SUMMARY_TOKEN` avec `openssl rand -hex 32`; ne copie pas un
+secret dans Git), puis lance :
+
+```sh
+cp .env.example .env
+chmod 600 .env
+# Édite .env avec les vrais identifiants
+docker compose up -d --build
+docker compose logs -f bot
+```
+
+Le conteneur écoute sur le port `3000` et les journaux de modération restent
+conservés dans le volume Docker `bot_logs` après un redémarrage ou une mise à
+jour (`docker compose down` ne supprime pas ce volume). Le pare-feu du serveur
+doit autoriser le port `3000` depuis n8n. Comme le endpoint HTTP utilise un
+secret, limite l'accès réseau à des machines de confiance ou passe par HTTPS.
+
+Par sécurité, le conteneur n'a pas accès au socket Docker de l'hôte. Les
+commandes Discord `/docker_ps` et `/docker_compose_up` ne fonctionneront donc
+pas depuis ce déploiement sans accès supplémentaire au démon Docker. Ne monte
+pas `/var/run/docker.sock` à moins d'accepter que toute compromission du bot
+puisse donner le contrôle de l'hôte.

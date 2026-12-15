@@ -1,0 +1,19 @@
+services:
+  bot:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    volumes:
+      - bot_logs:/app/log
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+
+volumes:
+  bot_logs:
